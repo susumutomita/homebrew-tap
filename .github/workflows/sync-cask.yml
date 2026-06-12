@@ -1,0 +1,45 @@
+name: sync-cask
+
+# susumutomita/koto-input の最新リリースに合わせて Casks/koto.rb の
+# version と sha256 を自動更新する。cross-repo の PAT を持たず、
+# この tap 自身の GITHUB_TOKEN で自分へ commit する構成（公開 API のみ参照）。
+on:
+  schedule:
+    - cron: "17 */6 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out the code
+        # actions/checkout v5.0.1（koto-input と同じ SHA ピン留め）
+        uses: actions/checkout@93cb6efe18208431cddfb8368fd83d5badbf9bfd
+
+      - name: Update cask to latest koto-input release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          TAG="$(gh release view --repo susumutomita/koto-input --json tagName --jq .tagName)"
+          VERSION="${TAG#v}"
+          CURRENT="$(sed -n 's/^  version "\(.*\)"$/\1/p' Casks/koto.rb)"
+          if [ "$VERSION" = "$CURRENT" ]; then
+            echo "既に最新（${VERSION}）のため更新なし"
+            exit 0
+          fi
+          SHA="$(curl -fsSL "https://github.com/susumutomita/koto-input/releases/download/${TAG}/Koto-${TAG}.zip.sha256" | awk '{print $1}')"
+          if [ -z "$SHA" ]; then
+            echo "sha256 を取得できなかったため中断します" >&2
+            exit 1
+          fi
+          sed -i "s/^  version \".*\"$/  version \"${VERSION}\"/" Casks/koto.rb
+          sed -i "s/^  sha256 \".*\"$/  sha256 \"${SHA}\"/" Casks/koto.rb
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add Casks/koto.rb
+          git commit -m "chore: koto cask を ${VERSION} へ更新"
+          git push
