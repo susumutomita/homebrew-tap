@@ -24,7 +24,7 @@ cask "koto" do
       3. 「日本語」から Koto を追加する
 
     署名・公証されていないリリースは Gatekeeper にブロックされる。その場合:
-      xattr -dr com.apple.quarantine "~/Library/Input Methods/Koto.app"
+      xattr -dr com.apple.quarantine "$HOME/Library/Input Methods/Koto.app"
     を実行するか、ソースから `make ime-install` でビルドする。
 
     必要環境: macOS 26 以降 / Apple Silicon / Apple Intelligence 有効
