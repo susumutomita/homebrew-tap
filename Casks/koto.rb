@@ -7,8 +7,8 @@
 # susumutomita/koto-input の最新リリースに合わせて自動更新する
 # （6 時間ごと + workflow_dispatch）。手動編集は不要。
 cask "koto" do
-  version "1.0.2"
-  sha256 "7a0305af5a1d6f274a02e9df90bada8e8a379cd5b7d28f1b23615edb93da91dd"
+  version "0.1.3"
+  sha256 "c8566e8876dddc9cbee99fc1f1f02f990c262727e8269c06bf719cfd595b544a"
 
   url "https://github.com/susumutomita/koto-input/releases/download/v#{version}/Koto-v#{version}.zip"
   name "Koto"
