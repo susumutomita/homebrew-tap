@@ -13,23 +13,23 @@ class Tenkacloud < Formula
 
   on_macos do
     on_arm do
-      url "https://github.com/susumutomita/TenkaCloud/releases/download/v3.1.0/tenkacloud-v3.1.0-macos-arm64.tar.gz"
-      sha256 "735db25b4aa04a963986b441c2bdb8d01d1b324d04f3ccaa7705fece015b3fc9"
+      url "https://github.com/susumutomita/TenkaCloud/releases/download/v3.2.0/tenkacloud-v3.2.0-macos-arm64.tar.gz"
+      sha256 "0f66b3649684099af68c76e6abf30438567eabd39786a3786637ed48b0fbcbcb"
     end
     on_intel do
-      url "https://github.com/susumutomita/TenkaCloud/releases/download/v3.1.0/tenkacloud-v3.1.0-macos-x64.tar.gz"
-      sha256 "dea208f337edcbca04ee76a53ae1456d954d098ff5454ca2937009b56ce6044f"
+      url "https://github.com/susumutomita/TenkaCloud/releases/download/v3.2.0/tenkacloud-v3.2.0-macos-x64.tar.gz"
+      sha256 "f79dd1192ec61dbe98b7696878aa5237bc0ced271c197bcdf198e5b3add41bb8"
     end
   end
 
   on_linux do
     on_arm do
-      url "https://github.com/susumutomita/TenkaCloud/releases/download/v3.1.0/tenkacloud-v3.1.0-linux-arm64.tar.gz"
-      sha256 "adc2240fc8e81fff808d93e37b21460cc2251899fea05422fff2b6dadc4af7a9"
+      url "https://github.com/susumutomita/TenkaCloud/releases/download/v3.2.0/tenkacloud-v3.2.0-linux-arm64.tar.gz"
+      sha256 "5c2d336e469234c07ec15d94c05121ebeecee8dfdcbb7c4dbef9a526318097e6"
     end
     on_intel do
-      url "https://github.com/susumutomita/TenkaCloud/releases/download/v3.1.0/tenkacloud-v3.1.0-linux-x64.tar.gz"
-      sha256 "a4b12e7ccb336884b57ceab0946e8ddd2a45944838f57b93ad57f1db109da1aa"
+      url "https://github.com/susumutomita/TenkaCloud/releases/download/v3.2.0/tenkacloud-v3.2.0-linux-x64.tar.gz"
+      sha256 "d974734888d7251e66655039ec36368de92197b9a5e070a232436780edc8aeb2"
     end
   end
 
