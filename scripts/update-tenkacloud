@@ -1,0 +1,22 @@
+#!/usr/bin/env bash
+# Formula/tenkacloud.rb を、公開済みの TenkaCloud のリリースに合わせる。
+# 使い方: scripts/update-tenkacloud v3.0.0
+set -euo pipefail
+
+tag="${1:?リリースの版を指定してください (例: v3.0.0)}"
+[[ "$tag" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "版の形が違います: $tag" >&2; exit 1; }
+formula="$(dirname "$0")/../Formula/tenkacloud.rb"
+updated="$(mktemp)"
+trap 'rm -f "$updated"' EXIT
+
+sums="$(curl -fsSL --retry 5 "https://github.com/susumutomita/TenkaCloud/releases/download/$tag/SHA256SUMS")"
+sed "s/^  version \".*\"\$/  version \"${tag#v}\"/" "$formula" > "$updated"
+for system in macos-arm64 macos-x64 linux-arm64 linux-x64; do
+  digest="$(awk -v file="tenkacloud-$tag-$system.tar.gz" '$2 == file { print $1 }' <<< "$sums")"
+  [[ "$digest" =~ ^[0-9a-f]{64}$ ]] || { echo "$tag に $system の checksum がありません" >&2; exit 1; }
+  # url の次の行が、その配布ファイルの sha256。
+  sed -i.bak "/-$system\.tar\.gz\"\$/{n;s/sha256 \".*\"/sha256 \"$digest\"/;}" "$updated"
+  rm -f "$updated.bak"
+  grep -q "sha256 \"$digest\"" "$updated" || { echo "$formula に $system の sha256 の行がありません" >&2; exit 1; }
+done
+cat "$updated" > "$formula"

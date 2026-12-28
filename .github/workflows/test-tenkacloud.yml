@@ -1,0 +1,51 @@
+name: test-tenkacloud
+
+# 利用者と同じコマンドで TenkaCloud を入れ、起動するところまでを、配布している 4 種類すべてで確かめる。
+# リリースの後の自動更新 (main への push) でも動く。
+on:
+  pull_request:
+    paths: &paths
+      - Formula/tenkacloud.rb
+      - scripts/update-tenkacloud
+      - .github/workflows/test-tenkacloud.yml
+  push:
+    branches: [main]
+    paths: *paths
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  install:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-latest, macos-15-intel, ubuntu-latest, ubuntu-24.04-arm]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    steps:
+      # この tap のチェックアウトも行う。stable は、利用者が使うリリース版の Homebrew。
+      - name: Set up Homebrew
+        uses: Homebrew/actions/setup-homebrew@adc387859055a3361ce97cd8b835d79563269a3f # 2026.12.21.1
+        with:
+          stable: true
+      - name: Install
+        run: brew install susumutomita/tap/tenkacloud
+      - name: Start
+        run: brew test --verbose susumutomita/tap/tenkacloud
+      - name: Show how macOS sees the executable
+        if: runner.os == 'macOS'
+        run: |
+          file="$(brew --prefix)/bin/tenkacloud"
+          xattr -l "$(readlink -f "$file")"
+          codesign --display --verbose=2 "$file"
+      - name: Check the formula
+        run: |
+          brew style susumutomita/tap/tenkacloud
+          brew audit --strict --online --formula susumutomita/tap/tenkacloud
+      - name: The update script writes what is committed
+        run: |
+          cd "$(brew --repository susumutomita/tap)"
+          scripts/update-tenkacloud "v$(sed -n 's/^  version "\(.*\)"$/\1/p' Formula/tenkacloud.rb)"
+          git diff --exit-code
