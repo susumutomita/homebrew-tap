@@ -47,5 +47,5 @@ jobs:
       - name: The update script writes what is committed
         run: |
           cd "$(brew --repository susumutomita/tap)"
-          scripts/update-tenkacloud "v$(sed -n 's/^  version "\(.*\)"$/\1/p' Formula/tenkacloud.rb)"
+          scripts/update-tenkacloud "v$(brew info --json=v2 susumutomita/tap/tenkacloud | jq -r '.formulae[0].versions.stable')"
           git diff --exit-code
