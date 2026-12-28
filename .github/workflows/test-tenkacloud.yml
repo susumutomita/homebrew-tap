@@ -1,0 +1,56 @@
+name: test-tenkacloud
+
+# 利用者と同じコマンドで TenkaCloud を入れ、起動するところまでを、配布している 4 種類すべてで確かめる。
+# リリースの後の自動更新 (main への push) でも動く。
+on:
+  pull_request:
+    paths: &paths
+      - Formula/tenkacloud.rb
+      - scripts/update-tenkacloud
+      - .github/workflows/test-tenkacloud.yml
+  push:
+    branches: [main]
+    paths: *paths
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  install:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-latest, macos-15-intel, ubuntu-latest, ubuntu-24.04-arm]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    steps:
+      # この tap のチェックアウトも行う。stable は、利用者が使うリリース版の Homebrew。
+      - name: Set up Homebrew
+        uses: Homebrew/actions/setup-homebrew@adc387859055a3361ce97cd8b835d79563269a3f # 2026.12.21.1
+        with:
+          stable: true
+      - name: Install
+        run: brew install susumutomita/tap/tenkacloud
+      - name: Start
+        run: brew test --verbose susumutomita/tap/tenkacloud
+      # 付いていると、Apple の署名がない実行ファイルを macOS が止める。
+      - name: No quarantine
+        if: runner.os == 'macOS'
+        run: |
+          marks="$(xattr "$(brew --cellar susumutomita/tap/tenkacloud)"/*/bin/tenkacloud)"
+          echo "xattr: ${marks:-none}"
+          [[ "$marks" != *com.apple.quarantine* ]]
+      - name: Check the formula
+        run: |
+          brew style susumutomita/tap/tenkacloud
+          brew audit --strict --online --formula susumutomita/tap/tenkacloud
+      - name: The update script writes what is committed
+        run: |
+          cd "$(brew --repository susumutomita/tap)"
+          scripts/update-tenkacloud "v$(brew info --json=v2 susumutomita/tap/tenkacloud | jq -r '.formulae[0].versions.stable')"
+          git diff --exit-code
