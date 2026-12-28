@@ -16,6 +16,10 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   install:
     strategy:
@@ -34,12 +38,13 @@ jobs:
         run: brew install susumutomita/tap/tenkacloud
       - name: Start
         run: brew test --verbose susumutomita/tap/tenkacloud
-      - name: Show how macOS sees the executable
+      # 付いていると、Apple の署名がない実行ファイルを macOS が止める。
+      - name: No quarantine
         if: runner.os == 'macOS'
         run: |
-          file="$(brew --prefix)/bin/tenkacloud"
-          xattr -l "$(readlink -f "$file")"
-          codesign --display --verbose=2 "$file"
+          marks="$(xattr "$(brew --cellar susumutomita/tap/tenkacloud)"/*/bin/tenkacloud)"
+          echo "xattr: ${marks:-none}"
+          [[ "$marks" != *com.apple.quarantine* ]]
       - name: Check the formula
         run: |
           brew style susumutomita/tap/tenkacloud
